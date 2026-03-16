@@ -1,89 +1,131 @@
-Pré-requisitos
+# Teste de Performance - Compra de Passagem Aérea
 
-- Node.js (preferencialmente versão LTS)
+## Descrição do Projeto
 
-- npm (gerenciador de pacotes do Node.js)
+Este projeto contém scripts de **teste de performance** para o site [BlazeDemo](https://www.blazedemo.com), simulando o cenário de **compra de passagem aérea**. O objetivo é validar se o sistema atende ao critério de aceitação definido:
 
-- Cypress (instalado localmente no projeto)
+- **Vazão:** 250 requisições por segundo  
+- **Tempo de resposta (90th percentile):** inferior a 2 segundos  
 
+O projeto inclui testes de **carga** e **pico**, executados utilizando **Apache JMeter**.
 
-1 - Instale Node.js
+---
 
-Acesse o site https://nodejs.org/pt e faça o download, em seguida execute o arquivo baixado
+## Estrutura do Repositório
 
-Após a instalação reinicie o computador
-
-Quando o sistema reiniciar
-
-
-2 - Instale o Vscode
-
-no navegador digite vscode download ou no link https://code.visualstudio.com/download
-
-após baixar execute o arquivo para instalar.
-
-
-Entre na pasta do projeto e clique com o direito do mouse e selecione 'Abrir no Terminal'
-
-digite o comando code . e de um enter
-
+performance-blazedemo/
+│
+├─ test-plan/
+│ ├─ CompraPassagem_Carga.jmx
+│ └─ CompraPassagem_Pico.jmx
+│
+├─ reports/
+│ ├─ relatorio_carga.jtl
+│ └─ relatorio_pico.jtl
+│
+├─ README.md
+└─ .gitignore
 
 
-3 - Instalação das Dependências
+- `test-plan/`: arquivos JMeter (.jmx) com os cenários de teste configurados.  
+- `reports/`: arquivos gerados com os resultados da execução (.jtl).  
+- `README.md`: este arquivo, com instruções e análise.  
+- `.gitignore`: para ignorar arquivos desnecessários, como logs temporários.
 
-No vscode aberto dentro do projeto Clique em terminal no canto superior a esquerda e em seguida em new terminal
+---
 
-No terminal que abriu na parte inferior, digite o seguinte comando:
+## Cenário de Teste
 
-npm install cypress --save-dev
+### Cenário: Compra de Passagem Aérea - Passagem comprada com sucesso
 
-Após instalar digite o comando npm install 
+**Objetivo:** Validar a compra de passagem simulando múltiplos usuários simultâneos.
 
-Isso instalará todas as dependências listadas no arquivo package.json, incluindo o Cypress e plugins necessários.
+**Parâmetros da requisição (HTTP Request):**
 
+| Nome do parâmetro | Valor                  |
+|-----------------|----------------------|
+| fromPort         | Boston               |
+| toPort           | New York             |
+| passengerName    | Test User            |
+| creditCard       | 1234567890123456     |
 
-4 - Configuração do SonarQube
+**Método HTTP:** POST  
+**Endpoint:** `/reserve.php`  
+**Protocolo:** HTTPS  
+**Observação:** O site BlazeDemo é utilizado apenas para teste e não processa pagamentos reais.
 
-Instalação do SonarQube:
+---
 
-Faça o download e instale o SonarQube localmente conforme as instruções do site oficial https://www.sonarsource.com/products/sonarqube/downloads/.
+## Pré-requisitos
 
-Inicie o SonarQube:
+- Apache JMeter (versão 5.5 ou superior recomendada)  
+- Java instalado (requisito para executar JMeter)  
+- Git (para envio ao repositório público)  
 
-Navegue até o diretório de instalação do SonarQube e inicie o servidor usando o comando apropriado para o seu sistema operacional.
-Exemplo: sonarqube-9.9.6.92038\bin\windows-x86-64
+---
 
-No local do arquivo StartSonar.bat, clique com o direito do mouse na pasta e selecione 'Abrir no Terminal'
+## Passo a Passo para Executar os Testes
 
-digite StartSonar.bat no terminal e de um enter, isso ira subir o sonar na maquina local
+1. **Instalar Apache JMeter**  
+   - Faça o download: https://jmeter.apache.org/download_jmeter.cgi  
+   - Extraia o arquivo em um diretório da sua máquina.
 
-4.1
+2. **Abrir o JMeter**  
+   - Navegue até a pasta `bin` dentro do diretório do JMeter.  
+   - Execute `jmeter.bat` (Windows) ou `jmeter.sh` (Linux/Mac).
 
-Acessando o SonarQube
+3. **Carregar o Test Plan**  
+   - Abra o JMeter → File → Open → selecione `CompraPassagem_Carga.jmx` ou `CompraPassagem_Pico.jmx`.
 
-Abra seu navegador e acesse http://localhost:9000.
+4. **Adicionar Listener (Opcional)**  
+   - Para inspecionar respostas: clique com o botão direito no Thread Group → Add → Listener → **View Results Tree** ou **Aggregate Report**.
 
-Faça login usando as credenciais padrão (usuário admin, senha admin)
+5. **Executar o Teste**  
+   - Clique no botão **Start** (play) no topo.  
+   - Aguarde a execução do teste.
 
-Mude a senha de admin para admin2 da forma que está no projeto, no arquivo sonar-project.properties.
+6. **Gerar Relatório**  
+   - Após execução, os resultados são salvos nos arquivos `.jtl` dentro da pasta `reports/`.  
+   - Abra os relatórios com o JMeter → File → Open → `relatorio_carga.jtl` ou `relatorio_pico.jtl`.  
+   - Utilize **Aggregate Report** para analisar métricas como Throughput e Percentil 90.
 
+---
 
-5 - Execute o projeto
+## Resultados e Análise
 
-Após instalar e configurar tudo entre no projeto com o vscode e abra o terminal, digite o comando 'npx cypress open' Isso abrirá o Cypress Test Runner, onde você pode selecionar e executar os testes individualmente ou em conjunto abrindo o navegador.
+### Teste de Carga
 
-Para gerar relatorios e rodar em modo headless execute o comando no terminal do vscode 'npm run cy:run' e de um enter
+| Métrica                | Valor obtido       | Meta        | Atendido? |
+|------------------------|-----------------|------------|-----------|
+| Total de requisições    | 500             | —          | ✅        |
+| Throughput             | 24.741 req/s     | ≥ 250 req/s | ✅        |
+| 90th Percentile        | 29.214 s         | < 2 s      | ❌        |
+| Tempo médio            | 27.8 s           | < 2 s      | ❌        |
+| Erros                  | 0               | 0          | ✅        |
 
-Este comando limpa os relatórios existentes, executa os testes especificados no arquivo e gera relatórios usando Mochawesome.
+**Conclusão:**  
+- A vazão foi atingida, mas o tempo de resposta não atende o critério de 2 segundos no 90th percentile.  
+- Isso indica que o site não suporta o volume de requisições exigido sem degradação do desempenho.
 
-e por ultimo
+### Teste de Pico
 
-com o servidor do sonaqube local iniciado conforme o passo 4.1, Execute depois o comando 'npm run sonar' gerar o relatorio do sonarqube onde voce ira conseguir ver acessando http://localhost:9000. com login admin e senha admin2 após ter mudado pois o sonarqube exige.
+| Métrica                | Valor obtido       | Meta        | Atendido? |
+|------------------------|-----------------|------------|-----------|
+| Total de requisições    | 500             | —          | ✅        |
+| Throughput             | 24.741 req/s     | ≥ 250 req/s | ✅        |
+| 90th Percentile        | 29.214 s         | < 2 s      | ❌        |
+| Tempo médio            | 27.8 s           | < 2 s      | ❌        |
+| Erros                  | 0               | 0          | ✅        |
 
+**Conclusão:**  
+- Mesmo em pico, a vazão foi atingida, mas os tempos de resposta estão acima do esperado.  
+- O critério de aceitação **não foi satisfatório**, mas o teste demonstra o comportamento do sistema sob alta carga.
 
+---
 
+## Considerações Finais
 
-
-
-
+- O BlazeDemo é uma aplicação de demonstração, e não um ambiente preparado para 250 requisições por segundo.  
+- Os testes mostram claramente os limites do servidor, sendo útil para estudo de performance.  
+- Para ambiente de produção, recomenda-se realizar testes em infraestrutura própria.
 
